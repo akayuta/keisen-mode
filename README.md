@@ -1,6 +1,7 @@
 # keisen-emacs (`keisen-mode.el`)
 
-viMarkdown の罫線モード（`Ctrl+矢印` 描画 / `Ctrl+Shift+矢印` 消去 / 罫線保護アルゴリズム）を Emacs で再現するマイナーモードです。  
+津田 伸秀氏作成のvivi/viMarkdown の罫線モード（`Ctrl+矢印` 描画 / `Ctrl+Shift+矢印` 消去 / 罫線保護アルゴリズム）があまりにも素晴らしく、これを 
+Emacs で再現したいと思いで作成。emacsのマイナーモードです。  
 Windows GUI 版 Emacs および WSL / Linux の `emacs -nw` の両方で動作するように設計されています。
 
 ## 主な機能
@@ -69,7 +70,6 @@ WSL `-nw` や Markdown とファイル互換を保ったまま直すには、`in
 | --- | --- | --- |
 | `M-x keisen-mode` | `keisen-mode` | 罫線モードの ON/OFF トグル |
 | `M-x keisen-protect-mode` | `keisen-protect-mode` | 罫線保護のみ単独トグル |
-| `C-<up/down/left/right>` | `keisen-arrow-*` | 罫線を描画（ペンが消去モード時は消去） |
 | `C-S-<up/down/left/right>` | `keisen-erase-*` | 罫線を消去 |
 | `C-c k p` / `n` / `b` / `f` | `keisen-draw-*` | `-nw` 向け描画（`repeat-mode` 対応） |
 | `C-c k P` / `N` / `B` / `F` | `keisen-erase-*` | `-nw` 向け消去（`repeat-mode` 対応） |
