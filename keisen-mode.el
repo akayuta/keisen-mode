@@ -336,6 +336,49 @@ Use this if your terminal or font displays `─' in 2 columns instead of 1."
     (force-mode-line-update)
     (message "Keisen box char width: %d" new-w)))
 
+(defun keisen-setup-gui-box-font (&optional family)
+  "Assign monospace font FAMILY to Unicode box-drawing chars (U+2500..U+257F).
+When called interactively, prompts for FAMILY (defaulting to the current
+`default' face family, or \"Cascadia Mono\" / \"Consolas\" on Windows).
+This fixes GUI alignment when CJK fallback fonts render `─' at double width."
+  (interactive
+   (let* ((def (face-attribute 'default :family nil t))
+          (candidates (delq nil (delete-dups
+                                 (list def "Cascadia Mono" "Consolas"
+                                       "Bizin Gothic" "HackGen" "PlemolJP"
+                                       "DejaVu Sans Mono")))))
+     (list (completing-read
+            (format "Font family for box chars (default %s): " (or def "Consolas"))
+            candidates nil nil nil nil (or def "Consolas")))))
+  (unless (display-graphic-p)
+    (user-error "Fontset configuration only applies to GUI Emacs frames"))
+  (let ((fam (or family (face-attribute 'default :family nil t))))
+    (set-fontset-font t '(#x2500 . #x257f) (font-spec :family fam))
+    (redraw-display)
+    (message "Keisen: mapped U+2500..U+257F to font family `%s'" fam)))
+
+(defun keisen-check-font-width ()
+  "Report logical (`char-width') and GUI pixel widths of space, `─', and `あ'.
+Helps diagnose font-fallback misalignment in Windows/GUI Emacs."
+  (interactive)
+  (let ((cw-sp (char-width ?\s))
+        (cw-h (char-width ?─))
+        (cw-jp (char-width ?あ)))
+    (if (and (display-graphic-p) (fboundp 'string-pixel-width))
+        (let* ((px-sp (string-pixel-width " "))
+               (px-h (string-pixel-width "─"))
+               (px-v (string-pixel-width "│"))
+               (px-jp (string-pixel-width "あ"))
+               (hint (cond
+                      ((= px-h px-sp) "OK (1:1 aligned with ASCII space)")
+                      ((and (= cw-h 1) (= px-h (* 2 px-sp)))
+                       "MISMATCH: font draws ─ at 2x width while char-width=1! Run M-x keisen-setup-gui-box-font or C-c k w")
+                      (t "MISMATCH: box font width differs from space; run M-x keisen-setup-gui-box-font"))))
+          (message "Keisen font check: char-width(sp=%d ─=%d あ=%d) pixel(sp=%d ─=%d │=%d あ=%d) -> %s"
+                   cw-sp cw-h cw-jp px-sp px-h px-v px-jp hint))
+      (message "Keisen width check (TTY): char-width(sp=%d ─=%d あ=%d)"
+               cw-sp cw-h cw-jp))))
+
 (defun keisen--style-width (&optional style)
   "Return visual column width of box-drawing characters for STYLE."
   (let ((st (or style keisen-style)))

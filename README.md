@@ -47,6 +47,22 @@ Windows GUI 版 Emacs および WSL / Linux の `emacs -nw` の両方で動作�
 - **tmux 経由の場合**: `tmux.conf` に `set -g extended-keys on`（または `set -g xterm-keys on`）を設定すると `C-S-<矢印>` も透過します。設定できない環境でも `C-c k e` でペンを消去モードに切り替えて `C-<矢印>` を使うか、`C-c k P/N/B/F` を利用できます。
 - **全角/半角幅の自動調整（`keisen-box-char-width`）**: 日本語ロケール（`ja_JP.UTF-8`）では Emacs が `─│┌` などの Unicode 罫線文字を幅 2 と解釈する一方、Windows Terminal 等の現代的な端末は幅 1 で描画するため、そのままだと描画ズレや `-nw` の画面崩れが起きます。`keisen-mode` はバッファローカルで `U+2500..U+257F` の表示幅を自動で `1` に合わせます（日本語文字の幅 2 は維持）。幅 2 表示の端末・フォントをお使いの場合は `C-c k w`（または `(setq keisen-box-char-width 2)`）で切り替えられます。
 
+### Windows 版 GUI Emacs で罫線がズレる場合
+
+バッファの中身は正しい（端末にコピーすると揃う）のに Windows GUI 版 Emacs 上だけズレて見える場合、Emacs が `U+2500..U+257F`（罫線文字）の描画に日本語フォールバックフォント（MS ゴシック等・幅 2 相当）を使っているのが原因です。
+
+WSL `-nw` や Markdown とファイル互換を保ったまま直すには、`init.el` に以下を追加して罫線ブロックを半角等幅フォント（`Cascadia Mono` や `Consolas`、あるいは半角罫線対応の日本語プログラミングフォント）に割り当ててください。
+
+```elisp
+;; Windows GUI Emacs で罫線文字を 1 桁幅の等幅フォントで描画する
+(when (display-graphic-p)
+  (set-fontset-font t '(#x2500 . #x257f)
+                    (font-spec :family "Cascadia Mono"))) ; または "Consolas"
+```
+
+※ Emacs 上から `M-x keisen-check-font-width` でスペース・`─`・`あ` の実測ピクセル幅を確認でき、`M-x keisen-setup-gui-box-font` でその場ですぐにフォント割り当てを試せます。  
+※ 逆に、Windows GUI Emacs 専用で日本語フォントの 2 桁幅罫線として扱いたい場合は `C-c k w`（または `(setq keisen-box-char-width 2)`）で切り替えられます。
+
 ## キーバインド一覧
 
 | キー | コマンド | 動作 |
